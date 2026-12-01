@@ -42,16 +42,23 @@ public class Monster {
     // ACCESSOR METHODS
     public int health() { return this.health; }
     public double damage() { 
+        return Math.round(damage * 100.0) / 100.0;
+    }
+    public int speed() { return speed; }
+    public String special() { return this.special; }
+
+    public int getNum() {
+        return num;
+    }
+
+    public void damageMessage() {
         if (this.special.equals("pfundstein")) {
             game.getGUI().displayMessage(num, "Where's your YONDER!");
         }
         if (this.special.equals("Lebron")) {
             game.getGUI().displayMessage(num, "Threeee");
         }
-        return Math.round(damage * 100.0) / 100.0;
     }
-    public int speed() { return speed; }
-    public String special() { return this.special; }
 
     // MUTATOR METHODS
     public void takeDamage(int dmg){

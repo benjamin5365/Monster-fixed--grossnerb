@@ -14,6 +14,7 @@ public class Game {
     private int shield = 0;
     private final int shieldUp = 10;
     private int maxHealth;
+    private int regenerationAmount = 0;
     
     public static void main(String[] args) {
         // main is static, so it makes one Game object to play (Unit 3.7).
@@ -46,7 +47,7 @@ public class Game {
         
         monsters = new ArrayList<>();
 
-        for(int i = 0; i < 4; i++) {
+        for(int i = 0 ; i < (Math.random()*2)+3; i++) {
             int monsterType = (int)(Math.random()*3) + 1;
             if (monsterType == 1) {
                 monsters.add(new Monster(this));
@@ -61,7 +62,7 @@ public class Game {
         gui.updateMonsters(monsters);
 
         for (Monster m: monsters) {
-            
+            m.startMessages();
         }
         
         inventory = new ArrayList<>();
@@ -69,6 +70,7 @@ public class Game {
         addBomb(10);
         addHealthPotion(10);
         addShieldPotion(15);
+        addRegenerationPotion(2);
         
         String[] buttons = {"Attack", "Defend", "Heal", "Use Item"};
         gui.setActionButtons(buttons);
@@ -83,16 +85,18 @@ public class Game {
         while (countLivingMonsters() > 0 && playerHealth > 0) {
             
             // PLAYER'S TURN
+            playerHealth = Math.min(maxHealth, playerHealth + regenerationAmount);
+            gui.updatePlayerHealth(playerHealth);
+
             gui.displayMessage("Your turn! HP: " + playerHealth);
             int action = gui.waitForAction();  // Wait for button click (0-3)
             handlePlayerAction(action);
-            gui.updateMonsters(monsters);
             gui.pause(500);
             
             // MONSTER'S TURN (if any alive and player alive)
             if (countLivingMonsters() > 0 && playerHealth > 0) {
-                monsterAttack();
                 gui.updateMonsters(monsters);
+                monsterAttack();
                 gui.pause(500);
             }
         }
@@ -125,11 +129,16 @@ public class Game {
     
     private void attackMonster() {
         gui.displayMessage("Attack");
+
+        ArrayList<Monster> monsterDefendMessages = new ArrayList<>();
+        
         for (Monster m: monsters) {
             if ( (monsters != null) && (m != null) ) {
                 if (m.special().equals("Lebron")) {
                     if ( Math.random() < 0.25  ) {
-                        gui.displayMessage("Blocked by JAMES!");
+                        if (m.health() > 0) {
+                            monsterDefendMessages.add(m);
+                        }
                     } else {
                         m.takeDamage(30);
                     }
@@ -138,8 +147,12 @@ public class Game {
                 }
                 
             }
-    
-            gui.updateMonsters(monsters);
+        }
+
+        gui.updateMonsters(monsters);
+
+        for (Monster defend: monsterDefendMessages) {
+            gui.displayMessage(defend.getNum(),"Blocked by JAMES!");
         }
     }
     
@@ -177,6 +190,7 @@ public class Game {
     private void monsterAttack() {
         Monster monster = getRandomLivingMonster();
         int currentDamage = (int)monster.damage();
+        monster.damageMessage();
         if (shield > 0) {
             // Reduce incoming damage by shield
             if (shield > currentDamage) {
@@ -238,6 +252,13 @@ public class Game {
             }
             gui.displayMessage("💣 BOOM! All monsters take " + damage + " damage!");
             gui.updateMonsters(monsters);
+        }));
+    }
+
+    private void addRegenerationPotion(int healAmount) {
+        inventory.add(new Item("Regeneration Potion", "🧪", () -> {
+            regenerationAmount += 2;
+            gui.displayMessage("❤️ Used Regeneration Potion! Heals" + healAmount + " extra HP each round!");
         }));
     }
 }
